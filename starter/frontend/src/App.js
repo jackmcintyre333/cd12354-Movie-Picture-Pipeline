@@ -6,7 +6,12 @@ import './App.css';
 export default function App() {
   const [selectedMovie, setSelectedMovie] = useState(null);
 
-  const handleMovieClick = (movie) => {
+  const handleMovieClick = ubiuwvyuvuninoin
+  
+  
+  
+  
+  ewquxbiuwbciue  uw(movie) => {
     setSelectedMovie(movie);
   };
 
