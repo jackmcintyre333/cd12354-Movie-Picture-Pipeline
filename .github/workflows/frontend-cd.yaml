@@ -13,7 +13,6 @@ env:
   EKS_CLUSTER_NAME: cluster
   ECR_REPOSITORY: frontend
   IMAGE_TAG: ${{ github.sha }}
-  REACT_APP_MOVIE_API_URL: http://localhost:5000
 
 defaults:
   run:
@@ -63,12 +62,25 @@ jobs:
         id: ecr
         uses: aws-actions/amazon-ecr-login@v2
 
+      # The frontend runs in the user's browser and must reach the backend through its
+      # public LoadBalancer, so look that URL up from the cluster (run Backend CD first).
+      - name: Get backend LoadBalancer URL
+        run: |
+          aws eks update-kubeconfig --name $EKS_CLUSTER_NAME --region $AWS_REGION
+          BACKEND_HOST=$(kubectl get svc backend -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
+          if [ -z "$BACKEND_HOST" ]; then
+            echo "::error::Backend LoadBalancer not found. Run the Backend CD workflow first."
+            exit 1
+          fi
+          echo "Backend URL: http://$BACKEND_HOST"
+          echo "REACT_APP_MOVIE_API_URL=http://$BACKEND_HOST" >> "$GITHUB_ENV"
+
       - name: Build and push Docker image tagged with git SHA
         env:
           ECR_REGISTRY: ${{ steps.ecr.outputs.registry }}
         run: |
           docker build \
-            --build-arg=REACT_APP_MOVIE_API_URL=${{ env.REACT_APP_MOVIE_API_URL }} \
+            --build-arg=REACT_APP_MOVIE_API_URL=$REACT_APP_MOVIE_API_URL \
             --tag=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
 
