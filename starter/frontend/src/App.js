@@ -3,10 +3,9 @@ import MovieList from './components/MovieList';
 import MovieDetails from './components/MovieDetails';
 import './App.css';
 
+// This is a comment to trigger the ci pipeline
 export default function App() {
-  
   const [selectedMovie, setSelectedMovie] = useState(null);
-
   const handleMovieClick = (movie) => {
     setSelectedMovie(movie);
   };
